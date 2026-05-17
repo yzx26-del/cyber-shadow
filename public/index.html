@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>赛博影分身之术</title>
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0b0c10;
+    --s1: #13141a;
+    --s2: #1a1b23;
+    --s3: #21222d;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #e4e5ef;
+    --muted: #6e7080;
+    --purple: #8b7cf8;
+    --purple-dim: rgba(139,124,248,0.12);
+    --teal: #3ecfb2;
+    --teal-dim: rgba(62,207,178,0.1);
+    --amber: #f5a623;
+    --amber-dim: rgba(245,166,35,0.1);
+    --green: #4ade80;
+    --red: #f87171;
+    --r: 12px;
+    --r-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(139,124,248,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(139,124,248,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+  .glow-1 { position:fixed;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(139,124,248,0.06) 0%,transparent 70%);top:-200px;right:-150px;pointer-events:none;z-index:0; }
+  .glow-2 { position:fixed;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(62,207,178,0.04) 0%,transparent 70%);bottom:-100px;left:-100px;pointer-events:none;z-index:0; }
+
+  .wrap { position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:2rem 1.5rem 5rem; }
+
+  /* ── Header ── */
+  .header { display:flex;align-items:center;gap:14px;margin-bottom:2rem; }
+  .logo-badge {
+    width:48px;height:48px;border-radius:14px;
+    background:var(--purple-dim);border:1px solid rgba(139,124,248,0.28);
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+  }
+  .header h1 { font-family:'ZCOOL KuaiLe',cursive;font-size:24px;font-weight:400;letter-spacing:.04em; }
+  .header p { font-size:12px;color:var(--muted);margin-top:2px; }
+  .version-tag {
+    margin-left:auto;padding:4px 12px;border-radius:99px;font-size:11px;font-weight:500;
+    background:var(--purple-dim);color:var(--purple);border:1px solid rgba(139,124,248,0.2);
+  }
+
+  /* ── Tabs ── */
+  .tabs { display:flex;gap:2px;margin-bottom:1.2rem;background:var(--s1);border-radius:var(--r-sm);padding:3px;width:fit-content; }
+  .tab {
+    padding:7px 18px;border-radius:6px;font-size:13px;cursor:pointer;
+    color:var(--muted);border:none;background:transparent;font-family:'Noto Sans SC',sans-serif;
+    font-weight:300;transition:all .15s;
+  }
+  .tab.active { background:var(--s3);color:var(--text);font-weight:400; }
+  .tab:hover:not(.active) { color:var(--text); }
+  .tab-panel { display:none; }
+  .tab-panel.active { display:block; }
+
+  /* ── Grid layout ── */
+  .grid-main { display:grid;grid-template-columns:280px 1fr;gap:14px; }
+  .col-left { display:flex;flex-direction:column;gap:12px; }
+  .col-right { display:flex;flex-direction:column;gap:12px; }
+
+  /* ── Card ── */
+  .card {
+    background:var(--s1);border:1px solid var(--border);
+    border-radius:var(--r);padding:1rem 1.1rem;
+  }
+  .card-label {
+    font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);margin-bottom:9px;display:flex;align-items:center;gap:7px;
+  }
+  .card-label::after { content:'';flex:1;height:1px;background:var(--border); }
+
+  /* ── Inputs ── */
+  .ifield {
+    width:100%;background:var(--s2);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:8px 11px;font-size:13px;
+    font-family:'Noto Sans SC',sans-serif;font-weight:300;color:var(--text);
+    outline:none;transition:border-color .2s;
+  }
+  .ifield:focus { border-color:var(--purple); }
+  .ifield::placeholder { color:var(--muted); }
+  textarea.ifield { min-height:88px;resize:vertical;line-height:1.6; }
+
+  /* ── Upload ── */
+  .upload-zone {
+    border:1.5px dashed var(--border2);border-radius:var(--r-sm);
+    padding:1.1rem;text-align:center;cursor:pointer;
+    transition:all .2s;background:var(--s2);position:relative;
+  }
+  .upload-zone:hover { border-color:var(--purple);background:var(--purple-dim); }
+  .upload-zone input { position:absolute;inset:0;opacity:0;cursor:pointer; }
+  .upload-icon { font-size:24px;margin-bottom:5px; }
+  .upload-hint { font-size:11px;color:var(--muted); }
+  .upload-name { font-size:12px;color:var(--purple);margin-top:4px;display:none; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    width:100%;padding:10px;background:var(--purple);border:none;
+    border-radius:var(--r-sm);color:#fff;font-size:13px;
+    font-family:'Noto Sans SC',sans-serif;font-weight:500;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+    transition:opacity .2s,transform .1s;letter-spacing:.02em;
+  }
+  .btn-primary:hover { opacity:.88; }
+  .btn-primary:active { transform:scale(.98); }
+  .btn-primary:disabled { opacity:.35;cursor:default; }
+
+  .btn-ghost {
+    padding:7px 14px;background:transparent;border:1px solid var(--border2);
+    border-radius:var(--r-sm);color:var(--muted);font-size:12px;
+    font-family:'Noto Sans SC',sans-serif;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;transition:all .15s;
+  }
+  .btn-ghost:hover { color:var(--text);border-color:var(--border2); }
+
+  /* ── Tags ── */
+  .tag {
+    padding:3px 10px;border-radius:99px;font-size:11px;
+    background:var(--purple-dim);color:var(--purple);
+    border:1px solid rgba(139,124,248,0.18);
+  }
+  .tag-teal {
+    padding:3px 10px;border-radius:99px;font-size:11px;
+    background:var(--teal-dim);color:var(--teal);
+    border:1px solid rgba(62,207,178,0.2);
+  }
+  .tags-row { display:flex;flex-wrap:wrap;gap:5px;margin-top:9px; }
+
+  /* ── Persona display ── */
+  .persona-text {
+    font-size:12.5px;color:var(--muted);line-height:1.85;
+    white-space:pre-wrap;min-height:54px;
+  }
+
+  /* ── Pet card ── */
+  .pet-card {
+    display:flex;flex-direction:column;align-items:center;
+    gap:8px;padding:1.2rem;background:var(--s2);border-radius:var(--r-sm);
+  }
+  .avatar {
+    width:68px;height:68px;border-radius:50%;
+    background:var(--purple-dim);border:2px solid rgba(139,124,248,0.28);
+    display:flex;align-items:center;justify-content:center;
+    font-size:34px;cursor:pointer;transition:transform .2s;position:relative;
+  }
+  .avatar:hover { transform:scale(1.06); }
+  .avatar .dot {
+    position:absolute;bottom:3px;right:3px;width:13px;height:13px;
+    border-radius:50%;background:var(--green);border:2px solid var(--s2);
+  }
+  .pet-name { font-family:'ZCOOL KuaiLe',cursive;font-size:16px;color:var(--text); }
+  .bubble-prev {
+    width:100%;padding:8px 11px;background:var(--s1);
+    border:1px solid var(--border);border-radius:var(--r-sm);
+    font-size:12px;color:var(--muted);text-align:center;
+  }
+
+  /* ── Chat window ── */
+  .chat-window {
+    background:var(--s1);border:1px solid var(--border);
+    border-radius:var(--r);display:flex;flex-direction:column;height:400px;overflow:hidden;
+  }
+  .chat-header {
+    padding:10px 14px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:10px;background:var(--s2);
+  }
+  .chat-header-avatar {
+    width:32px;height:32px;border-radius:50%;
+    background:var(--purple-dim);display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .chat-name { font-size:13px;font-weight:500;color:var(--text); }
+  .chat-status { font-size:11px;color:var(--green);display:flex;align-items:center;gap:4px; }
+  .chat-status::before { content:'';width:6px;height:6px;border-radius:50%;background:var(--green); }
+
+  .chat-msgs {
+    flex:1;overflow-y:auto;padding:14px;
+    display:flex;flex-direction:column;gap:9px;
+    scrollbar-width:thin;scrollbar-color:var(--border2) transparent;
+  }
+  .msg { max-width:76%;padding:9px 13px;border-radius:16px;font-size:13px;line-height:1.6; }
+  .msg.bot { background:var(--s2);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px;border:1px solid var(--border); }
+  .msg.user { background:var(--purple);color:#fff;align-self:flex-end;border-bottom-right-radius:4px; }
+  .msg.typing { color:var(--muted);font-style:italic; }
+  @keyframes msgIn { from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)} }
+  .msg { animation:msgIn .18s ease both; }
+
+  .chat-input-row {
+    padding:9px 11px;border-top:1px solid var(--border);
+    display:flex;gap:7px;align-items:center;background:var(--s2);
+  }
+  .chat-input-row input {
+    flex:1;background:var(--s1);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:8px 11px;font-size:13px;
+    font-family:'Noto Sans SC',sans-serif;color:var(--text);outline:none;transition:border-color .2s;
+  }
+  .chat-input-row input:focus { border-color:var(--purple); }
+  .chat-input-row input::placeholder { color:var(--muted); }
+  .btn-send {
+    width:36px;height:36px;border:none;border-radius:var(--r-sm);
+    background:var(--purple);color:#fff;font-size:14px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:opacity .2s;flex-shrink:0;
+  }
+  .btn-send:hover { opacity:.85; }
+
+  /* ── Analysis Panel ── */
+  .analysis-layout { display:grid;grid-template-columns:1fr 1fr;gap:14px; }
+
+  .analysis-input-area { display:flex;flex-direction:column;gap:12px; }
+
+  .quick-btns { display:flex;flex-wrap:wrap;gap:6px; }
+  .quick-btn {
+    padding:5px 12px;border:1px solid var(--border2);border-radius:99px;
+    background:transparent;color:var(--muted);font-size:12px;cursor:pointer;
+    font-family:'Noto Sans SC',sans-serif;transition:all .15s;
+  }
+  .quick-btn:hover { color:var(--teal);border-color:var(--teal); }
+
+  .result-area {
+    display:flex;flex-direction:column;gap:10px;
+  }
+
+  .result-card {
+    background:var(--s2);border:1px solid var(--border);
+    border-radius:var(--r-sm);padding:.9rem 1rem;
+  }
+  .result-card-title {
+    font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .result-card-title.purple { color:var(--purple); }
+  .result-card-title.teal { color:var(--teal); }
+  .result-card-title.amber { color:var(--amber); }
+
+  .result-content {
+    font-size:13px;color:var(--muted);line-height:1.8;white-space:pre-wrap;min-height:40px;
+  }
+
+  .sentiment-bar {
+    display:flex;align-items:center;gap:10px;margin-top:6px;
+  }
+  .bar-track {
+    flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden;
+  }
+  .bar-fill {
+    height:100%;border-radius:3px;transition:width .6s ease;background:var(--teal);
+  }
+  .bar-label { font-size:12px;color:var(--muted);min-width:32px;text-align:right; }
+
+  .subtext-list { list-style:none;display:flex;flex-direction:column;gap:6px; }
+  .subtext-item {
+    display:flex;gap:8px;align-items:flex-start;
+    padding:7px 10px;background:var(--s3);border-radius:var(--r-sm);font-size:12px;
+  }
+  .subtext-icon { font-size:14px;flex-shrink:0;margin-top:1px; }
+  .subtext-text { color:var(--muted);line-height:1.6; }
+
+  /* ── Notice ── */
+  .notice {
+    font-size:11px;color:var(--muted);margin-top:6px;padding:6px 10px;
+    background:var(--s2);border-radius:var(--r-sm);border-left:2px solid var(--purple);
+    line-height:1.6;
+  }
+
+  /* ── Spinner ── */
+  .spinner {
+    width:14px;height:14px;border:2px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)} }
+  .wrap { animation:fadeUp .4s ease both; }
+
+  .divider { height:1px;background:var(--border);margin:6px 0; }
+
+  .empty-hint {
+    font-size:13px;color:var(--muted);text-align:center;
+    padding:2rem 1rem;line-height:1.8;
+  }
+
+  @media(max-width:700px){
+    .grid-main,.analysis-layout{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="glow-1"></div>
+<div class="glow-2"></div>
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-badge">🥷</div>
+    <div>
+      <h1>赛博影分身之术</h1>
+      <p>用聊天记录召唤朋友的数字分身 · 洞穿潜台词的语言解码器</p>
+    </div>
+    <div class="version-tag">v1.1</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('setup')">⚙ 巴啦啦能量</button>
+    <button class="tab" onclick="switchTab('chat')">💬 影分身之术</button>
+    <button class="tab" onclick="switchTab('analysis')">🔍 我倒要看看</button>
+  </div>
+
+  <!-- TAB: 配置分身 -->
+  <div class="tab-panel active" id="tab-setup">
+    <div class="grid-main">
+      <div class="col-left">
+
+        <div class="card">
+          <div class="card-label">朋友的名字</div>
+          <input class="ifield" type="text" id="friendName" placeholder="例如：小明、老王..." />
+        </div>
+
+        <div class="card">
+          <div class="card-label">上传聊天记录</div>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" accept=".txt,.csv" id="fileInput" />
+            <div class="upload-icon">📂</div>
+            <div class="upload-hint">微信导出的 .txt 文件<br/>支持拖拽</div>
+            <div class="upload-name" id="uploadName"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin:8px 0 5px;">或直接粘贴：</div>
+          <textarea class="ifield" id="rawText" placeholder="把聊天记录粘贴到这里..."></textarea>
+        </div>
+
+        <button class="btn-primary" id="analyzeBtn">
+          <span>✦</span> 召唤影分身
+        </button>
+
+      </div>
+
+      <div class="col-right">
+        <div class="card">
+          <div class="card-label">提炼的人设 Prompt</div>
+          <div class="persona-text" id="personaText">上传聊天记录后，AI 将自动分析说话风格、口头禅、情绪模式，生成人设 Prompt。</div>
+          <div class="tags-row" id="tagsRow"></div>
+        </div>
+
+        <div style="display:flex;gap:12px;">
+          <div class="card" style="width:160px;flex-shrink:0;">
+            <div class="card-label">分身形象</div>
+            <div class="pet-card">
+              <div class="avatar" id="avatarBtn" title="点击换形象">
+                <span id="avatarEmoji">🥷</span>
+                <div class="dot"></div>
+              </div>
+              <div class="pet-name" id="petName">—</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:-2px;">影分身</div>
+              <div class="bubble-prev" id="bubblePrev">等待召唤...</div>
+            </div>
+          </div>
+
+          <div style="flex:1;">
+            <div class="card" style="height:100%;">
+              <div class="card-label">召唤状态</div>
+              <div id="statusLog" style="font-size:12px;color:var(--muted);line-height:2;">
+                <div>○ 等待上传聊天记录</div>
+                <div>○ 等待 API Key</div>
+                <div>○ 等待召唤</div>
+              </div>
+              <div class="divider" style="margin:10px 0;"></div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+                召唤成功后，切换到<br/>
+                <span style="color:var(--purple)">「与分身对话」</span> 或<br/>
+                <span style="color:var(--teal)">「语言解码」</span> 标签
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 与分身对话 -->
+  <div class="tab-panel" id="tab-chat">
+    <div class="grid-main">
+      <div class="col-left">
+        <div class="card">
+          <div class="card-label">分身信息</div>
+          <div class="pet-card">
+            <div class="avatar" style="cursor:default;">
+              <span id="chatAvatarEmoji2">🥷</span>
+              <div class="dot"></div>
+            </div>
+            <div class="pet-name" id="chatPetName2">未召唤</div>
+            <div class="bubble-prev" id="chatBubblePrev2" style="margin-top:4px;">...</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-label">人设预览</div>
+          <div class="persona-text" id="chatPersonaPreview" style="font-size:11.5px;">召唤后显示</div>
+        </div>
+      </div>
+
+      <div class="col-right">
+        <div class="chat-window">
+          <div class="chat-header">
+            <div class="chat-header-avatar" id="chatHeaderAvatar">🥷</div>
+            <div>
+              <div class="chat-name" id="chatHeaderName">影分身</div>
+              <div class="chat-status">在线</div>
+            </div>
+          </div>
+          <div class="chat-msgs" id="chatMessages">
+            <div class="msg bot">👋 先在「配置分身」标签召唤朋友的影分身，我才能和你聊天～</div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="给影分身发消息..." />
+            <button class="btn-send" id="sendBtn">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB: 语言解码 -->
+  <div class="tab-panel" id="tab-analysis">
+    <div style="margin-bottom:14px;">
+      <div class="card">
+        <div class="card-label">粘贴要分析的对话</div>
+        <textarea class="ifield" id="analysisChatInput" placeholder="把你和朋友（或任何人）的聊天记录粘贴到这里，可以是最近一段对话，也可以是某条你拿不准的消息..." style="min-height:100px;"></textarea>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <input class="ifield" id="analysisQuestion" placeholder="你想问什么？例如：他是不是在生气？" style="flex:1;min-width:200px;" />
+          <button class="btn-primary" id="analysisBtn" style="width:auto;padding:8px 20px;">
+            <span>🔍</span> 蒸馏一下
+          </button>
+        </div>
+        <div style="margin-top:10px;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">快捷提问：</div>
+          <div class="quick-btns">
+            <button class="quick-btn" onclick="setQ('他在这段对话里有什么隐藏情绪？')">隐藏情绪</button>
+            <button class="quick-btn" onclick="setQ('他真正想说的是什么？潜台词是什么？')">潜台词</button>
+            <button class="quick-btn" onclick="setQ('他对我是什么态度？是冷淡还是热情？')">对我的态度</button>
+            <button class="quick-btn" onclick="setQ('这段对话里有没有暗示或信号？')">暗示与信号</button>
+            <button class="quick-btn" onclick="setQ('他是不是在敷衍我？')">是否敷衍</button>
+            <button class="quick-btn" onclick="setQ('从这段对话分析他最近的状态')">近期状态</button>
+            <button class="quick-btn" onclick="setQ('我下一步应该怎么回复？')">怎么回复</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="analysis-layout">
+      <div class="result-area">
+
+        <div class="result-card" id="rc-subtext">
+          <div class="result-card-title purple">🎭 潜台词解读</div>
+          <div class="result-content" id="r-subtext">
+            <div class="empty-hint">粘贴对话并提问后，AI 将解读隐藏在文字背后的真实含义</div>
+          </div>
+        </div>
+
+        <div class="result-card" id="rc-emotion">
+          <div class="result-card-title teal">🌊 情绪分析</div>
+          <div id="r-emotion-bars">
+            <div class="empty-hint">情绪维度分析将在这里显示</div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="result-area">
+
+        <div class="result-card">
+          <div class="result-card-title amber">💡 AI 洞察</div>
+          <div class="result-content" id="r-insight">
+            <div class="empty-hint">关键信息提取与建议将在这里显示</div>
+          </div>
+        </div>
+
+        <div class="result-card">
+          <div class="result-card-title purple">📡 信号提取</div>
+          <ul class="subtext-list" id="r-signals">
+            <li class="subtext-item">
+              <span class="subtext-icon">○</span>
+              <span class="subtext-text">分析完成后，这里将列出对话中的关键信号</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const AVATARS = ['🥷','🐱','🐶','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐸','🌙'];
+  let avatarIdx = 0;
+  let personaPrompt = '';
+  let chatHistory = [];
+  let friendNameGlobal = '影分身';
+
+  // ── Tab switching ──
+  function switchTab(id) {
+    document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['setup','chat','analysis'][i]===id));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-'+id).classList.add('active');
+  }
+
+  // ── Avatar rotation ──
+  document.getElementById('avatarBtn').addEventListener('click', () => {
+    avatarIdx = (avatarIdx + 1) % AVATARS.length;
+    syncAvatar();
+  });
+  function syncAvatar() {
+    const e = AVATARS[avatarIdx];
+    ['avatarEmoji','chatAvatarEmoji2','chatHeaderAvatar'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = e;
+    });
+  }
+
+  // ── File upload ──
+  document.getElementById('fileInput').addEventListener('change', ev => {
+    const file = ev.target.files[0];
+    if (!file) return;
+    document.getElementById('uploadName').textContent = '📄 '+file.name;
+    document.getElementById('uploadName').style.display = 'block';
+    const reader = new FileReader();
+    reader.onload = e => { document.getElementById('rawText').value = e.target.result.slice(0,9000); };
+    reader.readAsText(file,'UTF-8');
+  });
+
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor='var(--purple)'; });
+  zone.addEventListener('dragleave', () => zone.style.borderColor='');
+  zone.addEventListener('drop', e => {
+    e.preventDefault(); zone.style.borderColor='';
+    const file = e.dataTransfer.files[0];
+    if (!file) return;
+    document.getElementById('uploadName').textContent='📄 '+file.name;
+    document.getElementById('uploadName').style.display='block';
+    const reader = new FileReader();
+    reader.onload = ev => { document.getElementById('rawText').value = ev.target.result.slice(0,9000); };
+    reader.readAsText(file,'UTF-8');
+  });
+
+  // ── Call backend API ──
+  async function callDS(messages, systemPrompt='', maxTokens=800) {
+    const resp = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages, system: systemPrompt, max_tokens: maxTokens })
+    });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || '请求失败');
+    return data.choices[0].message.content.trim();
+  }
+
+  // ── Summon persona ──
+  document.getElementById('analyzeBtn').addEventListener('click', async () => {
+    const text = document.getElementById('rawText').value.trim();
+    const name = document.getElementById('friendName').value.trim() || '朋友';
+    if (!text) { alert('请上传或粘贴聊天记录'); return; }
+
+    const btn = document.getElementById('analyzeBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> 召唤中...';
+    document.getElementById('personaText').textContent = '正在分析说话风格...';
+    document.getElementById('tagsRow').innerHTML = '';
+    document.getElementById('statusLog').innerHTML = '<div style="color:var(--purple)">● 正在分析聊天记录...</div>';
+
+    try {
+      const raw = await callDS([{
+        role: 'user',
+        content: `分析以下微信聊天记录中"${name}"的说话风格，输出 JSON（只输出 JSON，不要 Markdown 代码块）：
+{
+  "persona": "200字以内的角色扮演 System Prompt，第一人称，描述性格/说话风格/口头禅/情绪表达方式，要生动具体",
+  "tags": ["特征标签1","特征标签2","特征标签3","特征标签4"],
+  "greeting": "他对老朋友打招呼的一句话，要符合他的风格",
+  "bubble": "他会主动发的一条日常随机消息"
+}
+
+聊天记录：
+${text.slice(0,5000)}`
+      }], '你是角色分析专家，只输出 JSON，不要任何说明。', 900);
+
+      const result = JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+      personaPrompt = result.persona;
+      friendNameGlobal = name;
+
+      document.getElementById('personaText').textContent = result.persona;
+      document.getElementById('chatPersonaPreview').textContent = result.persona;
+      document.getElementById('petName').textContent = name;
+      document.getElementById('chatPetName2').textContent = name;
+      document.getElementById('chatHeaderName').textContent = name;
+      document.getElementById('bubblePrev').textContent = result.bubble || '今天吃啥呢';
+      document.getElementById('chatBubblePrev2').textContent = result.bubble || '今天吃啥呢';
+
+      const tr = document.getElementById('tagsRow');
+      (result.tags||[]).forEach(t => {
+        const span = document.createElement('span');
+        span.className = 'tag'; span.textContent = t; tr.appendChild(span);
+      });
+
+      const msgs = document.getElementById('chatMessages');
+      msgs.innerHTML = '';
+      appendMsg('bot', result.greeting || '哟，你来了');
+      chatHistory = [{ role:'assistant', content: result.greeting }];
+
+      document.getElementById('statusLog').innerHTML =
+        `<div style="color:var(--green)">● 召唤成功 ✓</div>
+        <div style="color:var(--green)">● 人设已生成 ✓</div>
+        <div style="color:var(--muted)">○ 切换标签开始互动</div>`;
+
+    } catch(e) {
+      document.getElementById('personaText').textContent = '❌ 召唤失败：'+e.message;
+      document.getElementById('statusLog').innerHTML = `<div style="color:var(--red)">● 错误：${e.message}</div>`;
+    }
+    btn.disabled = false;
+    btn.innerHTML = '<span>✦</span> 重新召唤';
+  });
+
+  // ── Chat ──
+  function appendMsg(role, text) {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg '+role;
+    div.textContent = text;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+    return div;
+  }
+
+  async function sendMessage() {
+    if (!personaPrompt) { alert('请先召唤影分身'); switchTab('setup'); return; }
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    appendMsg('user', text);
+    const typing = appendMsg('bot typing', '对方正在输入...');
+    chatHistory.push({ role:'user', content: text });
+    try {
+      const reply = await callDS(
+        chatHistory.slice(-14),
+        personaPrompt + '\n\n回复要简短自然，像发微信消息，可用 emoji，不超过60字。',
+        200
+      );
+      typing.remove();
+      appendMsg('bot', reply);
+      chatHistory.push({ role:'assistant', content: reply });
+    } catch(e) {
+      typing.textContent = '（发送失败：'+e.message+'）';
+      typing.classList.remove('typing');
+    }
+  }
+
+  document.getElementById('sendBtn').addEventListener('click', sendMessage);
+  document.getElementById('chatInput').addEventListener('keydown', e => {
+    if (e.key==='Enter' && !e.isComposing) sendMessage();
+  });
+
+  // ── Analysis ──
+  function setQ(q) { document.getElementById('analysisQuestion').value = q; }
+
+  document.getElementById('analysisBtn').addEventListener('click', async () => {
+    const chatText = document.getElementById('analysisChatInput').value.trim();
+    const question = document.getElementById('analysisQuestion').value.trim();
+    if (!chatText) { alert('请粘贴要分析的对话'); return; }
+
+    const btn = document.getElementById('analysisBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> 蒸馏中...';
+
+    ['r-subtext','r-insight'].forEach(id => {
+      document.getElementById(id).textContent = '分析中...';
+    });
+    document.getElementById('r-emotion-bars').innerHTML = '<div style="font-size:12px;color:var(--muted);">分析中...</div>';
+    document.getElementById('r-signals').innerHTML = '';
+
+    const personaContext = personaPrompt
+      ? `\n\n参考背景：你对话中的这个人（${friendNameGlobal}）的人设是：${personaPrompt.slice(0,200)}`
+      : '';
+
+    const prompt = `你是一个专业的对话分析师和心理洞察专家。请分析以下聊天记录，输出 JSON（只输出 JSON，不要 Markdown 代码块）：
+{
+  "subtext": "潜台词和隐藏含义分析，150字以内，要具体指出哪句话背后的真实意思",
+  "emotions": [
+    {"label":"情绪名称","value":0到100的整数,"color":"positive/neutral/negative"},
+    ...最多4个情绪维度
+  ],
+  "insight": "AI 洞察：关键发现、行为模式、建议，150字以内",
+  "signals": ["信号1（10字以内）","信号2","信号3","信号4"]
+}
+${personaContext}
+
+用户的具体问题：${question || '分析这段对话的潜台词和情绪状态'}
+
+对话内容：
+${chatText.slice(0,3000)}`;
+
+    try {
+      const raw = await callDS([{ role:'user', content:prompt }], '你是对话分析专家，只输出 JSON。', 900);
+      const r = JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+      document.getElementById('r-subtext').textContent = r.subtext || '暂无';
+      document.getElementById('r-insight').textContent = r.insight || '暂无';
+
+      const emotionColors = { positive:'var(--teal)', neutral:'var(--purple)', negative:'var(--amber)' };
+      const barsHtml = (r.emotions||[]).map(e => {
+        const color = emotionColors[e.color] || 'var(--purple)';
+        return `<div style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px;">
+            <span>${e.label}</span><span>${e.value}%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${e.value}%;background:${color};"></div>
+          </div>
+        </div>`;
+      }).join('');
+      document.getElementById('r-emotion-bars').innerHTML = barsHtml || '<div style="font-size:12px;color:var(--muted);">无数据</div>';
+
+      const sigHtml = (r.signals||[]).map(s =>
+        `<li class="subtext-item"><span class="subtext-icon">◈</span><span class="subtext-text">${s}</span></li>`
+      ).join('');
+      document.getElementById('r-signals').innerHTML = sigHtml || '<li class="subtext-item"><span class="subtext-text">未检测到明显信号</span></li>';
+
+    } catch(e) {
+      document.getElementById('r-subtext').textContent = '❌ 解码失败：'+e.message;
+    }
+    btn.disabled = false;
+    btn.innerHTML = '<span>🔍</span> 蒸馏一下';
+  });
+</script>
+</body>
+</html>
